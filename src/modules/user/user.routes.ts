@@ -5,6 +5,7 @@ import { authorizeRoles } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 
+// Only admin can view/manage all users' roles
 router.get("/", isAuthenticated, authorizeRoles("admin"), getAllUsers);
 router.patch("/:id/role", isAuthenticated, authorizeRoles("admin"), updateUserRole);
 

@@ -20,5 +20,5 @@ export const isAuthenticated = asyncHandler(
     } catch {
       throw ApiError.unauthorized("Invalid or expired token");
     }
-  }
+  },
 );

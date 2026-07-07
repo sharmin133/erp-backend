@@ -1,12 +1,5 @@
 import type { Query } from "mongoose";
 
-/**
- * Generic, reusable Query Builder — works with ANY Mongoose model.
- * ?search=phone            -> regex search on given fields
- * ?category=Electronics    -> exact filter
- * ?sort=price,-createdAt   -> comma separated, "-" prefix = desc
- * ?page=2&limit=10         -> pagination
- */
 export class QueryBuilder<T> {
   public modelQuery: Query<T[], T>;
   private queryString: Record<string, any>;

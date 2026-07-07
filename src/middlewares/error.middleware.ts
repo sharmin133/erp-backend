@@ -1,7 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import { env } from "../config/env.js";
 
-export const notFoundHandler = (req: Request, _res: Response, next: NextFunction) => {
+export const notFoundHandler = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) => {
   next(new Error(`Route not found: ${req.originalUrl}`));
 };
 
@@ -9,7 +13,7 @@ export const globalErrorHandler = (
   err: any,
   _req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || "Internal Server Error";
@@ -26,7 +30,10 @@ export const globalErrorHandler = (
   }
   if (err.name === "ValidationError") {
     statusCode = 400;
-    errors = Object.values(err.errors).map((e: any) => ({ field: e.path, message: e.message }));
+    errors = Object.values(err.errors).map((e: any) => ({
+      field: e.path,
+      message: e.message,
+    }));
     message = "Validation failed";
   }
 

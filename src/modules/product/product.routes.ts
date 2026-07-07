@@ -7,44 +7,41 @@ import {
   deleteProduct,
 } from "./product.controller.js";
 import { isAuthenticated } from "../../middlewares/auth.middleware.js";
-import { authorizeRoles } from "../../middlewares/role.middleware.js";
+import { authorizePermission } from "../../middlewares/role.middleware.js";
 import { upload } from "../../middlewares/upload.middleware.js";
 import { validate } from "../../middlewares/validate.middleware.js";
-import {
-  createProductSchema,
-  updateProductSchema,
-} from "./product.validation.js";
+import { createProductSchema, updateProductSchema } from "./product.validation.js";
 
 const router = Router();
 
-// All roles can VIEW
+// All logged-in roles can VIEW
 router.get("/", isAuthenticated, getProducts);
 router.get("/:id", isAuthenticated, getProduct);
 
-// Only admin & manager can create/update/delete
+// All write operations - fully dynamic, DB-driven permission checks
 router.post(
   "/",
   isAuthenticated,
-  authorizeRoles("admin", "manager"),
+  authorizePermission("product:create"),
   upload.single("image"),
   validate(createProductSchema),
-  createProduct,
+  createProduct
 );
 
 router.put(
   "/:id",
   isAuthenticated,
-  authorizeRoles("admin", "manager"),
+  authorizePermission("product:update"),
   upload.single("image"),
   validate(updateProductSchema),
-  updateProduct,
+  updateProduct
 );
 
 router.delete(
   "/:id",
   isAuthenticated,
-  authorizeRoles("admin", "manager"),
-  deleteProduct,
+  authorizePermission("product:delete"),
+  deleteProduct
 );
 
 export default router;

@@ -2,26 +2,15 @@ import mongoose from "mongoose";
 import { SaleModel } from "./sale.model.js";
 import { ProductModel } from "../product/product.model.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { getIO } from "../../socket/index.js";
+
+const LOW_STOCK_THRESHOLD = 5;
 
 interface SaleItemInput {
   product: string;
   quantity: number;
 }
 
-/**
- * Core business logic:
- * 1. Validate each product exists & has enough stock.
- * 2. Deduct stock atomically.
- * 3. Snapshot unit price & compute subtotal + grand total.
- * 4. Persist as sale history.
- *
- * Wrapped in a Mongo transaction so a failure partway through
- * (e.g. insufficient stock on item #3) rolls back everything.
- *
- * NOTE: Transactions require MongoDB running as a replica set
- * (default on Atlas). For local standalone mongod, either enable
- * a single-node replica set, or remove the session lines below.
- */
 export const SaleService = {
   async createSale(items: SaleItemInput[], soldBy: string) {
     const session = await mongoose.startSession();
@@ -30,6 +19,7 @@ export const SaleService = {
 
       let grandTotal = 0;
       const saleItems = [];
+      const lowStockAlerts: { name: string; stockQuantity: number }[] = [];
 
       for (const item of items) {
         const product = await ProductModel.findById(item.product).session(session);
@@ -37,7 +27,6 @@ export const SaleService = {
         if (!product) {
           throw ApiError.notFound(`Product not found: ${item.product}`);
         }
-
         if (product.stockQuantity < item.quantity) {
           throw ApiError.badRequest(
             `Insufficient stock for "${product.name}". Available: ${product.stockQuantity}, requested: ${item.quantity}`
@@ -46,6 +35,11 @@ export const SaleService = {
 
         product.stockQuantity -= item.quantity;
         await product.save({ session });
+
+        // Track products that just dropped below the low-stock threshold
+        if (product.stockQuantity < LOW_STOCK_THRESHOLD) {
+          lowStockAlerts.push({ name: product.name, stockQuantity: product.stockQuantity });
+        }
 
         const subtotal = product.sellingPrice * item.quantity;
         grandTotal += subtotal;
@@ -64,6 +58,16 @@ export const SaleService = {
       );
 
       await session.commitTransaction();
+
+      // --- Real-time events (bonus: websocket) ---
+      const io = getIO();
+      io.emit("dashboard:update");   
+      io.emit("products:changed");   
+
+      lowStockAlerts.forEach((p) => {
+        io.emit("lowStock:alert", p); // Option 3 - low stock notification
+      });
+
       return sale;
     } catch (err) {
       await session.abortTransaction();

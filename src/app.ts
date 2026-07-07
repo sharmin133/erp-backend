@@ -11,6 +11,7 @@ import userRoutes from "./modules/user/user.routes.js";
 import productRoutes from "./modules/product/product.routes.js";
 import saleRoutes from "./modules/sale/sale.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import roleRoutes from "./modules/role/role.routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app: Application = express();
@@ -32,7 +33,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/sales", saleRoutes);
 app.use("/api/dashboard", dashboardRoutes);
-
+app.use("/api/roles", roleRoutes);
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
