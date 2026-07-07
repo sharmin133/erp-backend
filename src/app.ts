@@ -19,7 +19,12 @@ app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
-
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "ERP Backend Server is running",
+  });
+});
 app.get("/api/health", (_req, res) => res.json({ success: true, message: "API is healthy" }));
 
 app.use("/api/auth", authRoutes);
