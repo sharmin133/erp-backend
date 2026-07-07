@@ -16,10 +16,14 @@ import roleRoutes from "./modules/role/role.routes.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app: Application = express();
 
+
+app.set("trust proxy", 1);
+
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
 app.get("/", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -34,6 +38,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/sales", saleRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/roles", roleRoutes);
+
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 

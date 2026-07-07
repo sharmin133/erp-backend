@@ -10,7 +10,7 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
 
   const product = await ProductService.create({
     ...req.body,
-    image: `/uploads/${req.file.filename}`,
+    image: req.file.path, // Cloudinary returns the full HTTPS URL directly
   });
 
   getIO().emit("products:changed");
@@ -30,7 +30,7 @@ export const getProduct = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateProduct = asyncHandler(async (req: Request, res: Response) => {
   const updateData: any = { ...req.body };
-  if (req.file) updateData.image = `/uploads/${req.file.filename}`;
+  if (req.file) updateData.image = req.file.path; // Cloudinary full URL
 
   const product = await ProductService.update(req.params.id as string, updateData);
   getIO().emit("products:changed");

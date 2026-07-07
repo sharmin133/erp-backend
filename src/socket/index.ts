@@ -4,13 +4,13 @@ import { env } from "../config/env.js";
 
 let io: SocketIOServer | null = null;
 
-/** Call once, in server.ts, right after creating the HTTP server */
 export const initSocket = (httpServer: HttpServer) => {
   io = new SocketIOServer(httpServer, {
     cors: {
       origin: env.CLIENT_URL,
       credentials: true,
     },
+    transports: ["websocket"], 
   });
 
   io.on("connection", (socket) => {
@@ -23,7 +23,6 @@ export const initSocket = (httpServer: HttpServer) => {
   return io;
 };
 
-/** Call this anywhere else (controllers/services) to emit events */
 export const getIO = (): SocketIOServer => {
   if (!io) throw new Error("Socket.io not initialized yet");
   return io;
